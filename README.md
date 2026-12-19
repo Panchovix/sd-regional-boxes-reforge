@@ -2,7 +2,9 @@
   <img src=".github/banner.jpg" alt="Regional Boxes for Forge Neo banner"/>
 </p>
 
-# 🔲 Regional Boxes for Forge Neo
+# 🔲 Regional Boxes for Forge Neo and reForge
+
+This reForge branch preserves the JSON delimiters of MOSS, Ming, Ideogram and PAN 2 layouts when Dynamic Prompts uses its default variant syntax. Choices inside captions and after a layout still expand. Jinja templates and custom delimiters keep their own parser behavior. The WebUI controls its own extension verification list.
 
 <div align="center">
 
