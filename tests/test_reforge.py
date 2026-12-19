@@ -1,23 +1,31 @@
-"""reForge's list of verified third-party scripts: the extension puts itself in it, once, for every family."""
+import json
+import unittest
+from types import SimpleNamespace
 
-import os
-import sys
-import types
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from lib_regional_boxes import reforge  # noqa: E402
+from lib_regional_boxes.reforge import escape_layout, prepare_layouts
 
 
-def test_mark_verified_on_reforge_and_not_elsewhere(monkeypatch):
-    sys.modules.pop("modules_forge", None)
-    assert reforge.mark_verified() is False  # no reForge (Forge Neo, or the tests): nothing to do
+class TestLayouts(unittest.TestCase):
+    def setUp(self):
+        self.layout = json.dumps({"summary": {"caption": 'a "red" {mug|plate}'}, "items": [{"bbox": [0, 0, 1, 2]}]})
+        self.prompt = self.layout + " {day|night} <lora:example:1>"
 
-    gate = types.SimpleNamespace(VERIFIED_THIRD_PARTY=(("cads*", "*"),))
-    package = types.ModuleType("modules_forge")
-    package.feature_gate = gate
-    monkeypatch.setitem(sys.modules, "modules_forge", package)
-    monkeypatch.setitem(sys.modules, "modules_forge.feature_gate", gate)
-    assert reforge.mark_verified() is True
-    assert reforge.mark_verified() is True  # a UI reload imports the script again: still one entry
-    assert gate.VERIFIED_THIRD_PARTY == (("cads*", "*"), ("regional boxes", "*"))
+    def test_only_structural_delimiters_are_escaped(self):
+        result = escape_layout(self.prompt)
+        self.assertIn(r'\{"summary": \{', result)
+        self.assertIn('{mug|plate}', result)
+        self.assertTrue(result.endswith(" {day|night} <lora:example:1>"))
+        self.assertEqual(escape_layout(result), result)
+        for text in ('{red|blue}', '{"other": []}', 'plain', None, '{bad syntax'):
+            self.assertEqual(escape_layout(text), text)
+
+    def test_enabled_parser_only(self):
+        dp = type('Script', (), {'__module__': 'sd_dynamic_prompts.dynamic_prompting', 'args_from': 1, 'args_to': 15})()
+        for enabled, jinja, delimiter in ((True, False, "{"), (False, False, "{"), (True, True, "{"), (True, False, "[")):
+            p = SimpleNamespace(prompt=[self.prompt, 'plain'], hr_prompt=self.layout,
+                                scripts=SimpleNamespace(alwayson_scripts=[dp]),
+                                script_args=[None, enabled] + [False] * 12 + [jinja])
+            prepare_layouts(p, SimpleNamespace(dp_parser_variant_start=delimiter))
+            expect = enabled and not jinja and delimiter == "{"
+            self.assertEqual(p.prompt, [escape_layout(self.prompt) if expect else self.prompt, "plain"])
+            self.assertEqual(p.hr_prompt, escape_layout(self.layout) if expect else self.layout)

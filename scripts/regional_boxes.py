@@ -64,9 +64,6 @@ def on_app_started(_demo, app):
     presets.add_route(app)
 
 
-# reForge: no "not verified with third-party scripts" notice naming Regional Boxes on every generation
-reforge.mark_verified()
-
 script_callbacks.on_ui_settings(on_ui_settings)
 script_callbacks.on_before_ui(on_before_ui)
 script_callbacks.on_app_started(on_app_started)
@@ -101,6 +98,10 @@ class RegionalBoxesScript(scripts.Script):
         return [data]
 
     def before_process(self, p, data="", *args, **kwargs):
+        self._fold_styles(p)
+        reforge.prepare_layouts(p, shared.opts)
+
+    def _fold_styles(self, p):
         # with a MOSS-Image layout as the prompt, the Styles' words go into its caption, where the model reads them as
         # part of the scene, instead of after the layout or around it; Forge is then left no style to apply. Done before
         # Forge applies them (setup_prompts) and before sd-dynamic-prompts takes the layout's braces off (process)
