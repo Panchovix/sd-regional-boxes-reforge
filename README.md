@@ -23,7 +23,7 @@ Draw boxes with the mouse, or a finger on a touch screen, to tell **FLUX 3 Image
 For the **PAN 2** video model, the panel becomes a **timeline of the clip**: lay out what happens, the camera moves and what each subject does, and it writes PAN 2's structured description for you. For **MiniMax H3**, it is a **timeline of shots**: cuts, camera moves, actions and spoken lines, written as the text H3 was trained on.
 
 > [!Important]
-> This extension requires an up-to-date **Forge Neo** (the `neo` branch). It only writes the prompt and, for Qwen-style edits, draws the boxes on the picture being edited - nothing of Forge Neo or reForge is changed.
+> For reForge, update [the WebUI](https://github.com/Panchovix/stable-diffusion-webui-reForge) before installing this fork. The original [Regional Boxes](https://github.com/eduardoabreu81/sd-regional-boxes-neo) is maintained by eduardoabreu81.
 
 ---
 
@@ -76,7 +76,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 - **Write to prompt** adds one note per box - *"Inside the red box: ..."* - and asks the model to remove the outlines
 - When you generate, the boxes are drawn on a copy of the input picture in their colors - only with Qwen-Image 2.1 loaded; your file is not touched
 - Works with Forge Neo's own Qwen-Image 2.1 support and with the [Qwen-Image 2.1 extension](https://github.com/eduardoabreu81/qwen2.1-forge-neo)
-- **On reForge** the picture to edit goes in **Reference images** (Reference 1), in txt2img or img2img: the boxes are drawn on a copy of it, and it shows behind the frame while you draw. Needs the [Qwen-Image 2.1 extension](https://github.com/eduardoabreu81/qwen2.1-forge-neo) 0.4.0 or newer, which gives reForge's Qwen-Image 2.1 its reference pictures
+- **On reForge**, put the image to edit first in **Reference images** in txt2img or img2img. The panel draws on a copy. Native Qwen-Image 2.1 reference conditioning is included in [reForge 1aaa3b2d0](https://github.com/Panchovix/stable-diffusion-webui-reForge/commit/1aaa3b2d04032dcabe4a6b3c6ba64a9818c93295) and later.
 - Up to 8 boxes, each in its own named color (red, blue, green, yellow, magenta, orange, cyan, purple)
 
 <p align="center"><img src=".github/images/marks_reforge.jpg" alt="On reForge: a red bicycle with a red box on the wall and a blue box on the rear rack; the result with a clock in the red box and a basket of flowers in the blue one; the same prompt without the marks, with the clock in another place" width="720"></p>
@@ -99,7 +99,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 - **Styles** picked under Generate go into the scene caption when you generate, not after the layout, also with sd-dynamic-prompts on; their negative part goes to the negative prompt as usual, and the infotext names them under *Regional boxes styles*
 - Change the size and the layout follows: the boxes in the prompt are moved to fit, and the panel says so
 - In img2img, draw over the input picture and describe the new version: things keep their place, while captions and words can change
-- Works in txt2img and img2img; needs the [MOSS-Image extension](https://github.com/eduardoabreu81/moss-image-forge-neo) 0.1.2 or newer, which keeps the layout whole with sd-dynamic-prompts installed
+- On reForge, use the built-in MOSS-Image support. This fork protects layout JSON when [Dynamic Prompts](https://github.com/Panchovix/sd-dynamic-prompts-reforge) uses its default delimiters. On Forge Neo, use [MOSS-Image](https://github.com/eduardoabreu81/moss-image-forge-neo) 0.1.2 or newer.
 
 <p align="center"><img src=".github/images/loras_per_box.jpg" alt="Two young women in jeans and t-shirts, same seed, faces enlarged below: no LoRA; a hips slider and an age slider on the whole picture, where both grow old and wide-hipped; and the hips slider in the left woman's box and the age slider in the right woman's, where only the left one gets wider hips and only the right one grows old" width="900"></p>
 <p align="center"><sub>+ LoRA in each box: a hips slider on the left, an age slider on the right - with the MOSS-Image extension 0.1.8, RTX 2070</sub></p>
@@ -182,7 +182,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 ### 🛡️ Safe by Design
 
 - Changes no Forge Neo file and adds no generation setting of its own
-- Works with **sd-dynamic-prompts** installed, and warns while it is on with FLUX 3, and with MOSS-Image without the MOSS-Image extension, since it breaks their layouts
+- For structured prompts, check the generated prompt when using custom Dynamic Prompts delimiters or Jinja templates.
 - The infotext records which boxes were drawn
 
 ---
@@ -208,9 +208,9 @@ FLUX 3 and Qwen-Image 2.1 do not follow each other's format (top right, bottom l
 
 ## 📦 Installation
 
-1. Open Forge Neo or reForge
+1. Open reForge and disable any other copy of Regional Boxes in **Extensions**.
 2. Go to **Extensions** → **Install from URL**
-3. Paste: `https://github.com/eduardoabreu81/sd-regional-boxes-neo`
+3. Paste `https://github.com/Panchovix/sd-regional-boxes-reforge` and keep the default folder name.
 4. Click **Install** and restart the WebUI
 
 ---
