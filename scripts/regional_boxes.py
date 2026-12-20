@@ -101,6 +101,10 @@ class RegionalBoxesScript(scripts.Script):
         self._fold_styles(p)
         reforge.prepare_layouts(p, shared.opts)
 
+    def before_process_batch(self, p, *args, **kwargs):
+        # All process() hooks, including Dynamic Prompts, have run by this point.
+        reforge.restore_templates(p)
+
     def _fold_styles(self, p):
         # with a MOSS-Image layout as the prompt, the Styles' words go into its caption, where the model reads them as
         # part of the scene, instead of after the layout or around it; Forge is then left no style to apply. Done before

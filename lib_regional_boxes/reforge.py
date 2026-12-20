@@ -23,7 +23,17 @@ def escape_layout(prompt):
         or ("subjects_lifecycle" in layout and "events" in layout)
     ):
         return prompt
-    protected = _OBJECT_TOKENS.sub(lambda m: "\\" + m[0] if len(m[0]) == 1 else m[0], prompt[:end])
+
+    def protect(match):
+        token = match[0]
+        if len(token) == 1:
+            return "\\" + token
+        # The default parser consumes a slash from each escaped pair. Protect
+        # JSON escapes and literal \{ or \} without disabling {red|blue}.
+        token = token.replace("\\", "\\\\")
+        return re.sub(r"(?<=\\\\\\\\)([{}])", r"\\\1", token)
+
+    protected = _OBJECT_TOKENS.sub(protect, prompt[:end])
     return protected + prompt[end:]
 
 
@@ -40,8 +50,36 @@ def prepare_layouts(p, opts):
         # reForge's Dynamic Prompts script takes enabled first and Jinja at index 13.
         if not args or not args[0] or (len(args) > 13 and args[13]):
             return
-        for key in ("prompt", "hr_prompt"):
+        originals = {}
+
+        def prepare(text):
+            result = escape_layout(text)
+            if result != text:
+                originals[result] = text
+            return result
+
+        keys = ("prompt", "hr_prompt") if getattr(p, "enable_hr", False) else ("prompt",)
+        for key in keys:
             value = getattr(p, key, None)
             if value:
-                setattr(p, key, [escape_layout(s) for s in value] if isinstance(value, list) else escape_layout(value))
+                setattr(p, key, [prepare(s) for s in value] if isinstance(value, list) else prepare(value))
+        if originals:
+            p._regional_boxes_templates = originals
         return
+
+
+def restore_templates(p):
+    """DP keeps the raw template for a grid. Restore only the exact escaped inputs."""
+    originals = getattr(p, "_regional_boxes_templates", None)
+    if not originals:
+        return
+    for key in ("prompt", "hr_prompt", "main_prompt", "hr_main_prompt"):
+        value = getattr(p, key, None)
+        if isinstance(value, list):
+            setattr(p, key, [originals.get(v, v) if isinstance(v, str) else v for v in value])
+        elif isinstance(value, str) and value in originals:
+            setattr(p, key, originals[value])
+    params = getattr(p, "extra_generation_params", None) or {}
+    if isinstance(params.get("Template"), str) and params["Template"] in originals:
+        params["Template"] = originals[params["Template"]]
+    del p._regional_boxes_templates
