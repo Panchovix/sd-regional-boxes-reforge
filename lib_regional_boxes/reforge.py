@@ -24,14 +24,18 @@ def escape_layout(prompt):
     ):
         return prompt
 
+    def escape_slashes(match):
+        run, brace = match.groups()
+        # Two JSON slashes represent one literal slash. An odd number of
+        # literal slashes protects the brace, an even number leaves a choice.
+        escape = "\\" if brace and (len(run) // 2) % 2 else ""
+        return run * 2 + escape + brace
+
     def protect(match):
         token = match[0]
         if len(token) == 1:
             return "\\" + token
-        # The default parser consumes a slash from each escaped pair. Protect
-        # JSON escapes and literal \{ or \} without disabling {red|blue}.
-        token = token.replace("\\", "\\\\")
-        return re.sub(r"(?<=\\\\\\\\)([{}])", r"\\\1", token)
+        return re.sub(r"(\\+)([{}]?)", escape_slashes, token)
 
     protected = _OBJECT_TOKENS.sub(protect, prompt[:end])
     return protected + prompt[end:]
@@ -73,7 +77,7 @@ def restore_templates(p):
     originals = getattr(p, "_regional_boxes_templates", None)
     if not originals:
         return
-    for key in ("prompt", "hr_prompt", "main_prompt", "hr_main_prompt"):
+    for key in ("prompt", "hr_prompt", "main_prompt", "hr_main_prompt", "prompt_for_display"):
         value = getattr(p, key, None)
         if isinstance(value, list):
             setattr(p, key, [originals.get(v, v) if isinstance(v, str) else v for v in value])

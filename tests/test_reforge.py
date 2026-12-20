@@ -38,10 +38,12 @@ class TestLayouts(unittest.TestCase):
         self.assertEqual(p.hr_prompt, self.layout)
         self.assertNotEqual(p.prompt, self.prompt)
         p.main_prompt = p.prompt
+        p.prompt_for_display = p.prompt
         p.extra_generation_params = {"Template": p.prompt}
         p.all_prompts = ["expanded"]
         restore_templates(p)
         self.assertEqual(p.main_prompt, self.prompt)
+        self.assertEqual(p.prompt_for_display, self.prompt)
         self.assertEqual(p.extra_generation_params["Template"], self.prompt)
         self.assertEqual(p.all_prompts, ["expanded"])
 
@@ -57,3 +59,12 @@ class TestLayouts(unittest.TestCase):
                 self.assertTrue(outputs)
                 for text in outputs:
                     self.assertIn(json.loads(text)["summary"]["caption"], [caption + " red", caption + " blue"])
+
+        for count in range(1, 5):
+            prefix = r"C:\folder" + "\\" * count
+            value = prefix + "{red|blue}"
+            layout = json.dumps({"summary": {"caption": value}, "items": []})
+            outputs = CombinatorialPromptGenerator().generate(escape_layout(layout), 2)
+            result = [json.loads(text)["summary"]["caption"] for text in outputs]
+            expected = [value] if count % 2 else [prefix + "red", prefix + "blue"]
+            self.assertCountEqual(result, expected)
