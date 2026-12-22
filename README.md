@@ -11,7 +11,7 @@ This reForge branch preserves the JSON delimiters of MOSS, Ming, Ideogram and PA
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.11.0-brightgreen)](https://github.com/eduardoabreu81/sd-regional-boxes-neo)
+[![Version](https://img.shields.io/badge/Version-0.13.0-brightgreen)](https://github.com/eduardoabreu81/sd-regional-boxes-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -41,15 +41,9 @@ For the **PAN 2** video model, the panel becomes a **timeline of the clip**: lay
 
 ## 🆕 What's New
 
-### v0.11.0 - A Timeline For MiniMax H3
+### v0.13.0 - Auto Follows the Cloud API Model
 
-- **MiniMax H3 gets a timeline of shots** - split the clip, drag the cuts, and say in each shot what happens, how the camera moves and who speaks, in which language. **Write to prompt** turns it into the text layout H3 was trained on; in our test clip each cut came within two frames of its time ([the clip, its prompt and its settings](https://github.com/eduardoabreu81/sd-regional-boxes-neo/wiki/MiniMax-H3-Timeline))
-- **Any H3 prompt comes back to the timeline** - **Read from prompt** takes a prompt apart into shots, a plain one included. The line about the first and last picture and your LoRA tags stay as they were, and a reference prompt (Ref2VA) is left untouched
-- **The sound has its place** - one field for the soundscape and one for the music, for the whole clip
-- **The clip's length follows Frames** - change it and the cuts move with it
-- **Undo and Redo on the timeline** - for every change, a deleted shot or a **Clear** included
-- **In reForge's Video tab too** - the panel shows up there for H3, next to the settings the clip uses
-- **The "Tab" placement works on reForge** - with *Where the panel is* set to **Tab**, the panel did not appear in any tab
+- **Boxes for hosted models** - while the [Cloud API](https://github.com/eduardoabreu81/sd-cloud-api) extension generates, **Auto** picks the format by the hosted model chosen in its accordion instead of the checkpoint: coordinates for FLUX 3 and Krea v3 Edit, the layout prompt for MOSS-Image and the JSON caption for Ideogram 4. Cloud API then sends the boxes to each model in the field it reads
 
 The same LoRA in a box and in the Additional prompt at different weights is left as you wrote it.
 
@@ -203,6 +197,8 @@ Regional Boxes works with these models, each in the format it was trained on. Th
 | **MiniMax H3** (video) | Timeline of shots | ✅ the fencing clip above: the cuts come where the timeline puts them, on Forge Neo and on reForge |
 
 FLUX 3 and Qwen-Image 2.1 do not follow each other's format (top right, bottom left), so **Auto** picks the format by the loaded model: by its checkpoint's name, or by the architecture of the UI preset, so a preset you add or rename in Forge Neo's **Preset Editor** (Settings > System) works as the built-in one does. With any other model the panel says so and writes nothing. For SD 1.5, SDXL, Anima, Z-Image and Krea 2, region tools that steer the model's attention work instead: [Forge Couple](https://github.com/Haoming02/sd-forge-couple) and [Regional Prompter](https://github.com/hako-mikan/sd-webui-regional-prompter).
+
+With **[Cloud API](https://github.com/eduardoabreu81/sd-cloud-api)**, which generates with hosted models from the same tabs, **Auto** follows the hosted model picked in its accordion instead of the checkpoint: coordinates for FLUX 3 and Krea v3 Edit, the layout prompt for MOSS-Image and the JSON caption for Ideogram 4. Cloud API then sends the boxes to each model in the field it reads.
 
 ---
 
