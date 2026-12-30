@@ -4,14 +4,14 @@
 
 # 🔲 Regional Boxes for Forge Neo and reForge
 
-This reForge branch preserves the JSON delimiters of MOSS, Ming, Ideogram and PAN 2 layouts when Dynamic Prompts uses its default variant syntax. Choices inside captions and after a layout still expand. Jinja templates and custom delimiters keep their own parser behavior. The WebUI controls its own extension verification list.
+This reForge branch preserves the JSON delimiters of FLUX 3, MOSS, Ming, Ideogram, PAN 2 and MAGI-2 layouts when Dynamic Prompts uses its default variant syntax. Choices inside captions and after a layout still expand. Jinja templates and custom delimiters keep their own parser behavior. The WebUI controls its own extension verification list.
 
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
 [![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
-[![Version](https://img.shields.io/badge/Version-0.13.0-brightgreen)](https://github.com/eduardoabreu81/sd-regional-boxes-neo)
+[![Version](https://img.shields.io/badge/Version-0.14.0-brightgreen)](https://github.com/eduardoabreu81/sd-regional-boxes-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
 > **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
@@ -20,7 +20,7 @@ This reForge branch preserves the JSON delimiters of MOSS, Ming, Ideogram and PA
 
 Draw boxes with the mouse, or a finger on a touch screen, to tell **FLUX 3 Image Klein**, **Qwen-Image 2.1**, **MOSS-Image**, **Ming-Image** or **Ideogram** where things go - the panel hands them to each model in the format it was trained on: **coordinates in the prompt** for FLUX 3, **boxes drawn on the picture** for Qwen-Image 2.1, a **layout prompt** for MOSS-Image, **Figma-style layers** for Ming-Image, a **JSON caption** for Ideogram 4 and 4.6. No coordinates to type, no image editor needed.
 
-For the **PAN 2** video model, the panel becomes a **timeline of the clip**: lay out what happens, the camera moves and what each subject does, and it writes PAN 2's structured description for you. For **MiniMax H3**, it is a **timeline of shots**: cuts, camera moves, actions and spoken lines, written as the text H3 was trained on.
+For the **PAN 2** video model, the panel becomes a **timeline of the clip**: lay out what happens, the camera moves and what each subject does, and it writes PAN 2's structured description for you. For **MiniMax H3**, it is a **timeline of shots**: cuts, camera moves, actions and spoken lines, written as the text H3 was trained on. For **MAGI-2**, a **timeline of shots** where everyone in the picture has a line for what they do.
 
 > [!Important]
 > For reForge, update [the WebUI](https://github.com/Panchovix/stable-diffusion-webui-reForge) before installing this fork. The original [Regional Boxes](https://github.com/eduardoabreu81/sd-regional-boxes-neo) is maintained by eduardoabreu81.
@@ -41,9 +41,13 @@ For the **PAN 2** video model, the panel becomes a **timeline of the clip**: lay
 
 ## 🆕 What's New
 
-### v0.13.0 - Auto Follows the Cloud API Model
+### v0.14.0 - A Timeline Of Shots For MAGI-2
 
-- **Boxes for hosted models** - while the [Cloud API](https://github.com/eduardoabreu81/sd-cloud-api) extension generates, **Auto** picks the format by the hosted model chosen in its accordion instead of the checkpoint: coordinates for FLUX 3 and Krea v3 Edit, the layout prompt for MOSS-Image and the JSON caption for Ideogram 4. Cloud API then sends the boxes to each model in the field it reads
+- **Timeline for MAGI-2** - with [MAGI-2 for Forge Neo](https://github.com/eduardoabreu81/magi2-forge-neo), the panel becomes a timeline of the clip: split it into shots, drag the cuts, and set the framing and the camera of each one
+- **Nobody stands still by accident** - MAGI-2 moves only what the caption describes, so each shot lists everyone in the clip with an action to fill in, and the panel points out who has none before you generate
+- **Speech and sounds in time** - write who says what, how and when, and place each sound at its moment
+- **Reads captions too** - **Read from prompt** loads a caption in Sand AI's own format and keeps the fields the panel does not show
+- **Reference names** - `@Image1`, `@Video1` and `@Audio1` work in any of the fields
 
 The same LoRA in a box and in the Additional prompt at different weights is left as you wrote it.
 
@@ -158,6 +162,17 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 - Before you generate, the panel lists what is missing or does not fit, such as a line too long for its shot
 - Opens by itself for H3's video models, not for MiniMax-H3-Image or P-H3-Image, which make still pictures. On Forge Neo it needs the [MiniMax H3 extension](https://github.com/eduardoabreu81/minimax-h3-forge-neo); on reForge the panel is in the **Video** tab
 
+### 🎭 Timeline of Shots (MAGI-2)
+
+- MAGI-2 moves what its caption says moves, and leaves everyone else standing still. So each shot lists **everyone and everything** in the clip: tick who is in the picture and write what they do there. Whoever has no action is marked on the timeline and named before you generate
+- Say what the clip is in **Scene**, **Style**, **Place**, **Light** and **Background sound**, and add who and what is in it with **+ Someone** and **+ Thing**. Where they are goes in words (*left, facing right*): MAGI-2 takes no coordinates
+- **Split** the clip into shots and drag the lines between them. Each shot has what we see, its framing and its camera
+- **+ Spoken line** takes the exact words, who says them, how, and when: drag its ends on the **Speech** lane. **+ Sound** puts a sound at a moment
+- The length follows **Frames** and the **FPS** of the MAGI-2 panel, and the times keep their share of it
+- **Write to prompt** writes [Sand AI's caption](https://github.com/SandAI-org/MAGI-2/blob/main/inference/prompt_enhancement/prompts/t2v.md) (`global_layer` and `dynamic_layer`). **Read from prompt** loads one back, with every field the panel does not show kept as it was; a plain prompt becomes the Scene
+- The names of reference files (`@Image1`, `@Video1`, `@Audio1`) work in any of the fields
+- Needs the [MAGI-2 extension for Forge Neo](https://github.com/eduardoabreu81/magi2-forge-neo), which turns the caption into the text the model reads, also with sd-dynamic-prompts on
+
 ### ✏️ Editing the Boxes
 
 - **⛶ Full screen** opens the panel over the whole window, with a bigger frame; Esc or ✕ (or Back on a phone) puts it back
@@ -176,7 +191,7 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 ### 🛡️ Safe by Design
 
 - Changes no Forge Neo file and adds no generation setting of its own
-- For structured prompts, check the generated prompt when using custom Dynamic Prompts delimiters or Jinja templates.
+- Works with **sd-dynamic-prompts** installed. When its dynamicprompts library is 0.32 or newer, as with [Panchovix's version for reForge](https://github.com/Panchovix/sd-dynamic-prompts-reforge), the layout keeps its own `{ }` and choices such as `{red|blue}` in a caption still expand. With the older library (0.31, the one sd-dynamic-prompts installs on Forge Neo) it warns while Dynamic Prompts is on with FLUX 3, Ideogram, and MOSS-Image without the MOSS-Image extension, since it breaks their layouts
 - The infotext records which boxes were drawn
 
 ---
@@ -195,6 +210,7 @@ Regional Boxes works with these models, each in the format it was trained on. Th
 | **Ideogram 4 / 4.6 dev** | JSON caption | not tested on a GPU yet: the format is Ideogram's own, checked by its verifier in the tests |
 | **PAN 2** | Timeline of the clip | ✅ a five-second clip built on the timeline: [PAN 2 Examples](https://github.com/eduardoabreu81/pan2-forge-neo/wiki/Examples) |
 | **MiniMax H3** (video) | Timeline of shots | ✅ the fencing clip above: the cuts come where the timeline puts them, on Forge Neo and on reForge |
+| **MAGI-2** (video with sound) | Timeline of shots | ✅ the scenes followed the shots, their order and the lines of dialogue |
 
 FLUX 3 and Qwen-Image 2.1 do not follow each other's format (top right, bottom left), so **Auto** picks the format by the loaded model: by its checkpoint's name, or by the architecture of the UI preset, so a preset you add or rename in Forge Neo's **Preset Editor** (Settings > System) works as the built-in one does. With any other model the panel says so and writes nothing. For SD 1.5, SDXL, Anima, Z-Image and Krea 2, region tools that steer the model's attention work instead: [Forge Couple](https://github.com/Haoming02/sd-forge-couple) and [Regional Prompter](https://github.com/hako-mikan/sd-webui-regional-prompter).
 
@@ -218,7 +234,7 @@ With **[Cloud API](https://github.com/eduardoabreu81/sd-cloud-api)**, which gene
 3. Describe each box - what it is (coordinates, layout) or what to do inside it (marks)
 4. Click **Write to prompt**, then **Generate**
 
-With PAN 2 or MiniMax H3, set **Frames** first, then fill in the fields and the timeline instead of drawing boxes.
+With PAN 2, MiniMax H3 or MAGI-2, set **Frames** first, then fill in the fields and the timeline instead of drawing boxes.
 
 For edits, use img2img with **Denoising strength** 1 and the model's reference option on (**[Qwen 2.1] Enable Reference**, **[Klein] Enable Reference**). On reForge, Qwen-Image 2.1 edits the picture in **Reference images** instead, in txt2img or img2img.
 
@@ -241,7 +257,7 @@ For edits, use img2img with **Denoising strength** 1 and the model's reference o
 - The frame takes the shape of your **Width** and **Height**
 - MOSS-Image layouts are in pixels of the picture's size, so a new size moves the boxes in the prompt with it; if you changed the boxes' numbers by hand in the prompt, they are left as they are and the panel asks you to **Write to prompt** again
 - With MOSS-Image, write the scene description in English for the best results, and give text boxes room for their words
-- Turn off **Dynamic Prompts enabled** (sd-dynamic-prompts) when you use FLUX 3 layouts, or MOSS-Image layouts without the [MOSS-Image extension](https://github.com/eduardoabreu81/moss-image-forge-neo): it removes the layout's `{ }` before the model reads it, and the boxes are lost. The panel warns you while it is on; **Read from prompt** still reads a layout that lost its braces, and **Write to prompt** puts them back
+- **Dynamic Prompts** (sd-dynamic-prompts) takes the layout's `{ }` for choices. With its dynamicprompts library 0.32 or newer (Panchovix's version for reForge) the layout reaches the model as written, and `{red|blue}` or a wildcard in a caption still picks one, unless its **Jinja templates** or variant delimiters other than `{ }` are set. With the 0.31 library sd-dynamic-prompts installs on Forge Neo, turn off **Dynamic Prompts enabled** for FLUX 3 and Ideogram layouts, and for MOSS-Image layouts without the [MOSS-Image extension](https://github.com/eduardoabreu81/moss-image-forge-neo). The panel warns you when the boxes can be lost; **Read from prompt** still reads a layout that lost its braces, and **Write to prompt** puts them back
 
 ---
 
@@ -255,6 +271,7 @@ For edits, use img2img with **Denoising strength** 1 and the model's reference o
 - **[Ideogram](https://github.com/ideogram-oss)** - the JSON caption format of Ideogram 4 and 4.6 dev
 - **[PAN 2](https://huggingface.co/IFM/PAN2)** by the Institute of Foundation Models (IFM), MBZUAI - the structured description and its prompt guide
 - **[MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)** by MiniMax - the video prompt layout and its writing guide, whose examples are used in the tests
+- **[MAGI-2](https://github.com/SandAI-org/MAGI-2)** by Sand AI - the caption format of its prompt enhancer
 - **[BBox Studio](https://github.com/Haoming02/sd-webui-forge-classic/discussions/1625)** - the ideas for undo, side handles, duplicate, keys and guides
 - **[SillySilk's JSON Builder](https://github.com/Haoming02/sd-webui-forge-classic/discussions/1645)** ([Forge-Neo-Silk-Custom](https://github.com/SillySilk/Forge-Neo-Silk-Custom)) - MOSS Regional LoRA, and the ideas for the LoRA picker, the picture strength, the box type on the frame and the selected box in front
 - **[MOSS Layout](https://github.com/SillySilk/sd-forge-moss-layout)** by SillySilk - the tags and palettes on the boxes, and the idea for snapping
