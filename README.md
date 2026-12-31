@@ -10,7 +10,7 @@ This reForge branch preserves the JSON delimiters of FLUX 3, MOSS, Ming, Ideogra
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
 [![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
-[![Gradio](https://img.shields.io/badge/Gradio-4.40_%7C_6-orange)](https://gradio.app/)
+[![Gradio](https://img.shields.io/badge/Gradio-6.33.0-orange)](https://www.gradio.app/)
 [![Version](https://img.shields.io/badge/Version-0.14.0-brightgreen)](https://github.com/eduardoabreu81/sd-regional-boxes-neo)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-green.svg)](LICENSE)
 
