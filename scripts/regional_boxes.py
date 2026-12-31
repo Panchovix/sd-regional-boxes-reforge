@@ -66,6 +66,16 @@ def on_app_started(_demo, app):
     dynamic_prompts.add_route(app)
 
 
+def after_component(component, **kwargs):
+    # MAGI-2 builds its own tab after scripts have registered their callbacks.
+    # Its timeline writes to the prompt directly and needs no extra sampler inputs.
+    if getattr(component, "elem_id", None) == "magi2_negative_prompt":
+        with gr.Accordion("Regional Boxes", open=False, elem_id="regional_boxes_magi2_accordion"):
+            gr.HTML('<div class="regional-boxes" data-tab="magi2" data-layout="accordion"></div>')
+
+
+if hasattr(script_callbacks, "on_after_component"):
+    script_callbacks.on_after_component(after_component)
 script_callbacks.on_ui_settings(on_ui_settings)
 script_callbacks.on_before_ui(on_before_ui)
 script_callbacks.on_app_started(on_app_started)

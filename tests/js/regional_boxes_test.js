@@ -947,6 +947,25 @@ const tests = {
         const short = R.fitMagi2(R.readMagi2(JSON.stringify(MAGI2_CAPTION)), 2);
         assert.deepEqual(short.shots.map((s) => s.end), [1, 2]);
     },
+    "MAGI-2: reForge uses its dedicated controls and duration in seconds"() {
+        const values = {
+            "#magi2_model input": "custom.safetensors", "#magi2_width input[type=number]": "896",
+            "#magi2_height input[type=range]": "512", "#magi2_fps input[type=number]": "12.5",
+            "#magi2_seconds input[type=number]": "5", "#txt2img_batch_size input[type=number]": "125",
+        };
+        const root = {querySelector: (selector) => selector in values ? {value: values[selector]} : null};
+        assert.deepEqual(R.magi2TabSettings(root), {
+            model: "custom.safetensors", width: 896, height: 512, fps: 12.5, seconds: 5, duration: 50, aspect: "16:9",
+        });
+        values["#magi2_fps input[type=number]"] = "25";
+        assert.equal(R.magi2TabSettings(root).duration, 50);
+        values["#magi2_seconds input[type=number]"] = "7.5";
+        values["#magi2_width input[type=number]"] = "512";
+        const {duration, aspect} = R.magi2TabSettings(root);
+        const caption = R.magi2Object(R.fitMagi2(R.readMagi2(JSON.stringify(MAGI2_CAPTION)), duration), aspect);
+        assert.deepEqual(caption.global_layer.video_metadata, {duration: 7.5, aspect_ratio: "1:1"});
+    },
+
     "MAGI-2: splitting, joining, cutting and deleting shots keeps what is inside them"() {
         const model = R.readMagi2(JSON.stringify(MAGI2_CAPTION));
         R.splitMagi2(model, 0);

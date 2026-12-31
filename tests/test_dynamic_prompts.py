@@ -59,6 +59,12 @@ def test_flux3_list_after_the_caption():
     assert escape_layout(result) == result
 
 
+@pytest.mark.parametrize("prefix", ["{sun|rain} in town", '  {"other": true} caption'])
+def test_flux3_list_after_braced_prefix(prefix):
+    suffix = ' [{"id":"obj","desc":"{red|blue} cup"}] <lora:x:1>'
+    assert escape_layout(prefix + suffix) == prefix + r' [\{"id":"obj","desc":"{red|blue} cup"\}] <lora:x:1>'
+
+
 def test_only_with_dynamic_prompts_on_and_its_standard_parser():
     for enabled, jinja, delimiter in ((True, False, "{"), (False, False, "{"), (True, True, "{"), (True, False, "[")):
         p = SimpleNamespace(prompt=[PROMPT, "plain"], hr_prompt=LAYOUT, enable_hr=True,
@@ -141,4 +147,12 @@ def test_through_dynamic_prompts(monkeypatch):
     for text in generators.CombinatorialPromptGenerator().generate(escape_layout(FLUX3), 8):
         caption, layout = text.split(" [", 1)
         assert caption in ("a kitchen at dawn", "a kitchen at night")
+        assert json.loads("[" + layout)[0]["desc"] in ("a red mug", "a blue mug")
+
+    leading = FLUX3.replace("a kitchen {at dawn|at night}", "{sun|rain} in town")
+    results = generators.CombinatorialPromptGenerator().generate(escape_layout(leading), 8)
+    assert len(results) == 4
+    for text in results:
+        caption, layout = text.split(" [", 1)
+        assert caption in ("sun in town", "rain in town")
         assert json.loads("[" + layout)[0]["desc"] in ("a red mug", "a blue mug")

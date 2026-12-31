@@ -164,14 +164,16 @@ Full version history: [Changelog](https://github.com/eduardoabreu81/sd-regional-
 
 ### 🎭 Timeline of Shots (MAGI-2)
 
+On reForge with **sd-reforge-magi2**, open **Regional Boxes** in the **MAGI-2** tab. Its timeline uses that tab's **Duration (seconds)** and **Width** and **Height**. The header shows the selected checkpoint and FPS. **Write to prompt** updates the MAGI-2 prompt. Editors in txt2img, img2img and Video write to their own prompts.
+
 - MAGI-2 moves what its caption says moves, and leaves everyone else standing still. So each shot lists **everyone and everything** in the clip: tick who is in the picture and write what they do there. Whoever has no action is marked on the timeline and named before you generate
 - Say what the clip is in **Scene**, **Style**, **Place**, **Light** and **Background sound**, and add who and what is in it with **+ Someone** and **+ Thing**. Where they are goes in words (*left, facing right*): MAGI-2 takes no coordinates
 - **Split** the clip into shots and drag the lines between them. Each shot has what we see, its framing and its camera
 - **+ Spoken line** takes the exact words, who says them, how, and when: drag its ends on the **Speech** lane. **+ Sound** puts a sound at a moment
-- The length follows **Frames** and the **FPS** of the MAGI-2 panel, and the times keep their share of it
+- On Forge Neo the length follows **Frames** and the **FPS** of the MAGI-2 panel, and the times keep their share of it
 - **Write to prompt** writes [Sand AI's caption](https://github.com/SandAI-org/MAGI-2/blob/main/inference/prompt_enhancement/prompts/t2v.md) (`global_layer` and `dynamic_layer`). **Read from prompt** loads one back, with every field the panel does not show kept as it was; a plain prompt becomes the Scene
 - The names of reference files (`@Image1`, `@Video1`, `@Audio1`) work in any of the fields
-- Needs the [MAGI-2 extension for Forge Neo](https://github.com/eduardoabreu81/magi2-forge-neo), which turns the caption into the text the model reads, also with sd-dynamic-prompts on
+- On Forge Neo, install the [MAGI-2 extension for Forge Neo](https://github.com/eduardoabreu81/magi2-forge-neo), which turns the caption into the text the model reads, also with sd-dynamic-prompts on
 
 ### ✏️ Editing the Boxes
 

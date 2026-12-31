@@ -2084,6 +2084,17 @@
         return Math.max(1, Math.round(Number(frames) / (Number(fps) || MAGI2_FPS) * 10));
     }
 
+    // reForge's standalone MAGI-2 tab specifies seconds directly. FPS changes
+    // the number of frames, never the length of the caption.
+    function magi2TabSettings(root) {
+        const width = numberOf(root, "magi2_width", 896);
+        const height = numberOf(root, "magi2_height", 512);
+        const seconds = numberOf(root, "magi2_seconds", 5);
+        const fps = numberOf(root, "magi2_fps", MAGI2_FPS);
+        const model = root.querySelector("#magi2_model input")?.value?.trim() || "MAGI-2";
+        return {model, fps, seconds, width, height, duration: Math.round(seconds * 10), aspect: magi2Aspect(width, height)};
+    }
+
     // the ratio the caption names for a picture of w x h: the nearest of the usual ones
     function magi2Aspect(w, h) {
         const far = ([a, b]) => Math.abs(Math.log((w / h) / (a / b)));
@@ -2506,7 +2517,7 @@
         H3_MOVES, H3_CUTS, h3Duration, h3Stamp, parseH3Stamp, h3Seconds, h3PartText, h3Parse, h3Parts, h3Speakers, h3SpeakersOf, h3Known, newH3, readH3, buildH3,
         h3Extra, h3Scene, writeH3, h3Length, fitH3, copyH3, h3SpeechTime, layoutH3, tidyH3, splitH3, mergeH3, deleteH3, moveH3, h3Lead, speakerH3, checkH3,
         saveH3, restoreH3,
-        MAGI2_MOVES, MAGI2_FRAMINGS, magi2Duration, magi2Aspect, magi2Time, magi2Range, parseMagi2Range, newMagi2, magi2Id, magi2Object, buildMagi2, parseMagi2,
+        MAGI2_MOVES, MAGI2_FRAMINGS, magi2Duration, magi2TabSettings, magi2Aspect, magi2Time, magi2Range, parseMagi2Range, newMagi2, magi2Id, magi2Object, buildMagi2, parseMagi2,
         magi2Parts, magi2Extra, readMagi2, fitMagi2, addMagi2Member, removeMagi2Member, setMagi2Kind, splitMagi2, mergeMagi2, deleteMagi2, cutMagi2,
         checkMagi2, writeMagi2,
         presetArch, resolveFormat, cloudFormat, CLOUD_FORMATS};
@@ -2673,7 +2684,7 @@
     }
 
     function numberOf(root, id, fallback) {
-        const input = root.querySelector(`#${id} input[type=number]`);
+        const input = root.querySelector(`#${id} input[type=number]`) || root.querySelector(`#${id} input[type=range]`);
         const v = input ? parseFloat(input.value) : NaN;
         return v > 0 ? v : fallback;
     }
@@ -4061,6 +4072,7 @@
             extra.value = st.extra;
             const addLora = loraButton(ctx.lora, extra, (v) => { extra.value = st.extra = v; st.extraEdited = true; },
                 "Add a LoRA from Forge's Lora tab, with its weight and trigger words");
+            if (ctx.tab === "magi2") addLora.style.display = "none";  // no Extra Networks cards on this tab
             return el("div", {class: "regional-boxes-pan2-fields"},
                 field("Scene", bound(m, "scene", {rows: "2", title: "global_layer.description",
                     placeholder: "The whole clip in two or three sentences: who, where, what happens and how it ends"}), true),
@@ -4283,16 +4295,19 @@
 
         // ---- the prompt ----
 
-        // the clip's length changed (Frames, FPS): a caption the panel wrote follows in the prompt
+        // The standalone tab can change the output aspect independently of duration.
+        let lastAspect = ctx.aspect();
         function fit() {
-            const duration = length();
-            if (held || D() === duration) return;
+            const duration = length(), aspect = ctx.aspect();
+            if (held || (D() === duration && (ctx.tab !== "magi2" || lastAspect === aspect))) return;
+            lastAspect = aspect;
             const before = D(), ta = ctx.prompt();
             st.model = fitMagi2(st.model, duration);
             if (ta && st.written !== null && inPrompt(ta) === st.written) {
-                setValue(ta, writeMagi2(ta.value, st.model, {aspect: ctx.aspect()}));
-                Object.assign(st, {written: inPrompt(ta), built: buildMagi2(st.model, ctx.aspect())});
-                st.note = `The caption's times were fitted to the new length: ${seconds(before)} → ${seconds(duration)}.`;
+                setValue(ta, writeMagi2(ta.value, st.model, {aspect}));
+                Object.assign(st, {written: inPrompt(ta), built: buildMagi2(st.model, aspect)});
+                st.note = before === duration ? `The caption now uses ${aspect}.`
+                    : `The caption's times were fitted to the new length: ${seconds(before)} → ${seconds(duration)}.`;
             }
             render();
         }
@@ -4361,6 +4376,7 @@
 
     function initPanel(host) {
         const tab = host.dataset.tab;
+        const standaloneMagi = tab === "magi2";
         const app = gradioApp();
         // armed: {i, which} for the next drag; color: palette index, kept for life so a note's color never changes
         // written: the [Width, Height] the MOSS layout in the prompt was written or read at
@@ -4537,7 +4553,9 @@
         // reForge makes videos in a tab of its own (scripts/regional_boxes.py says so): in the others H3 makes a still picture
         const videoElsewhere = () => state.format === FORMATS.auto && host.dataset.video === "tab" && tab !== "video" && loadedFormat() === FORMATS.h3;
         const cloud = () => (window.sdCloudApi && window.sdCloudApi[tab]) || null;
-        const loadedFormat = () => resolveFormat(state.format, currentPresetArch(), app.querySelector("#setting_sd_model_checkpoint input")?.value, cloud());
+        // The dedicated tab only loads MAGI-2, including renamed checkpoints.
+        const loadedFormat = () => standaloneMagi ? FORMATS.magi2
+            : resolveFormat(state.format, currentPresetArch(), app.querySelector("#setting_sd_model_checkpoint input")?.value, cloud());
         const format = () => (videoElsewhere() ? FORMATS.none : loadedFormat());
         // reForge: Qwen-Image 2.1 edits the first picture of its "Reference images" field, in txt2img and img2img alike;
         // the field is there only for a model that takes reference pictures (Forge Neo has none)
@@ -4557,7 +4575,7 @@
         });
         // MiniMax H3: the same for its shots. Frames is the batch size slider on Forge Neo and a field of its own in
         // reForge's Video tab
-        const framesId = tab === "video" ? "video_family_frames" : `${tab}_batch_size`;
+        const framesId = standaloneMagi ? "magi2_seconds" : tab === "video" ? "video_family_frames" : `${tab}_batch_size`;
         const h3 = createH3Editor({
             prompt,
             duration: () => h3Duration(numberOf(app, framesId, H3_FRAMES)),
@@ -4570,13 +4588,20 @@
             prompt,
             tab,
             duration: () => {
+                if (standaloneMagi) return magi2TabSettings(app).duration;
                 const frames = numberOf(app, `${tab}_batch_size`, MAGI2_FRAMES);
                 return frames < 5 ? null : magi2Duration(frames, app.querySelector(`#${tab}_magi2_fps input:checked`)?.value);
             },
-            aspect: () => magi2Aspect(numberOf(app, `${tab}_width`, 640), numberOf(app, `${tab}_height`, 352)),
+            aspect: () => standaloneMagi ? magi2TabSettings(app).aspect
+                : magi2Aspect(numberOf(app, `${tab}_width`, 640), numberOf(app, `${tab}_height`, 352)),
             changed: () => checkSize(),
             lora: picker,
         });
+        if (standaloneMagi) {
+            // Read on first open and on a fresh lazy mount, never on a tab switch.
+            formatText.style.display = formatSelect.style.display = "none";
+            magi2.read();
+        }
         const timelines = [pan2, h3, magi2];
         for (const editor of timelines) host.insertBefore(editor.node, frame);
         // the timeline of the format in use, or undefined: the other formats place boxes on the frame
@@ -4780,6 +4805,11 @@
         // the warnings the formats that write JSON share, then MOSS's own about the size
         function checkSize() {
             const lines = [];
+            if (standaloneMagi) {
+                const {model, width, height, seconds, fps} = magi2TabSettings(app);
+                resolved.textContent = `${model} · ${width} × ${height} · ${seconds} s · ${fps} FPS`;
+                if (!app.querySelector("#magi2_dynamic_prompts")) lines.push("This MAGI-2 tab does not expand Dynamic Prompts variants.");
+            }
             // with MOSS-Image, the MOSS-Image extension also puts the { } back before the model reads the layout
             if (dynamicPrompts()?.checked && !dynamicPromptsKeepsLayout()
                 && (format() === FORMATS.coords || format() === FORMATS.ideogram || (format() === FORMATS.moss && !mossKeepsLayout()))) {
@@ -4987,8 +5017,10 @@
                 hint.textContent = "Build the clip shot by shot: split the timeline, drag the cuts, and say in each shot what we see, how the camera moves and who speaks. "
                     + "Write to prompt turns it into the text MiniMax H3 was trained on, for the clip's length (Frames); Read from prompt brings any prompt here.";
             } else if (fmt === FORMATS.magi2) {
-                hint.textContent = "Say who and what is in the clip, cut it into shots on the timeline, and give everyone in each shot something to do: MAGI-2 leaves whoever has no action standing still. "
-                    + "Write to prompt turns it into the caption MAGI-2 was trained on, for the clip's length (Frames and FPS); Read from prompt brings a caption, or a plain prompt as the Scene.";
+                hint.textContent = standaloneMagi
+                    ? "Write to prompt updates the MAGI-2 prompt. The timeline follows Duration (seconds). Give each subject an action in each shot."
+                    : `Write to prompt updates ${tab === "video" ? "Video" : tab}. The timeline uses Frames and FPS. `
+                        + (host.dataset.video === "tab" ? "For standalone MAGI-2, use Regional Boxes in the MAGI-2 tab." : "Give each subject an action in each shot.");
             } else if (timed) {
                 hint.textContent = "Describe the look and the first frame, add who or what moves under Subjects, then build the clip on the timeline: "
                     + "split it into events and drag the lines between them, pick the camera moves, and drag on a subject's lane to add what it does. "
@@ -6172,7 +6204,8 @@
             checkSize();
         }
         app.addEventListener("input", (ev) => {
-            if (ev.target.closest?.(`#${framesId}`)) followFrames();
+            if (!host.isConnected) return;
+            if (ev.target.closest?.(`#${framesId}`) || (standaloneMagi && ev.target.closest?.("#magi2_fps, #magi2_model, #magi2_width, #magi2_height"))) followFrames();
         });
         prompt()?.addEventListener("input", () => {
             state.alert = "";

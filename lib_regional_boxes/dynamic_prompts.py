@@ -65,8 +65,11 @@ def _layout_span(prompt: str):
         try:
             value, end = decoder.raw_decode(prompt, start)
         except (ValueError, RecursionError):
-            return None
-        return (start, end) if _is_object_layout(value) else None
+            # A FLUX 3 caption can start with a Dynamic Prompts variant.
+            pass
+        else:
+            if _is_object_layout(value):
+                return start, end
     # FLUX 3: the last list, as the panel reads it
     matches = list(_FLUX3_LIST.finditer(prompt))
     if not matches:
